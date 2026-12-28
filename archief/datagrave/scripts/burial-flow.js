@@ -527,7 +527,7 @@ function showConclusion(method){
 
   document.getElementById('backHomeBtn')?.addEventListener('click', () => {
     // change if your site lives elsewhere
-    location.href = '/projects/datagrave/';
+    location.href = '/archief/datagrave/';
   });
   document.getElementById('layAnotherLink')?.addEventListener('click', () => {
     location.reload();

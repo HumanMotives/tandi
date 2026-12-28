@@ -1,6 +1,6 @@
 /* dialogs.js — loads dialog lines & gives no-repeat random picks */
 (function () {
-  const DEFAULT_URL = '/projects/datagrave/content/dialogs.json';
+  const DEFAULT_URL = '/archief/datagrave/content/dialogs.json';
   console.log('[dialogs] init');
 
   function shuffle(arr) {

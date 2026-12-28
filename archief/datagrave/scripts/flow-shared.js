@@ -53,7 +53,7 @@
     createdAt = '',
     buriedAt = '',
     epitaph = '',
-    homeHref = '/projects/datagrave/'
+    homeHref = '/archief/datagrave/'
   } = {}) {
     const host = document.querySelector(container) || document.body;
     let el = document.querySelector('.tombstone');

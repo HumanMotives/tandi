@@ -30,8 +30,8 @@
 
   <div class="page">
   <div class="logo-container">
-  <a href="/projects/datagrave/" class="site-logo-link" aria-label="Home">
-  <img src="/projects/datagrave/images/datagrave_sitelogo.png" alt="The Data Grave Logo" class="site-logo">
+  <a href="/archief/datagrave/" class="site-logo-link" aria-label="Home">
+  <img src="/archief/datagrave/images/datagrave_sitelogo.png" alt="The Data Grave Logo" class="site-logo">
 </a>
       <div class="site-title">DATA GRAVE</div>
   </div>
@@ -78,7 +78,7 @@
   if ((await loadPartial('burial-zone-placeholder', 'partials/burial-zone.html')) !== false) {
     // Load dialogs.js explicitly so random lines work
     const d = document.createElement('script');
-    d.src = 'scripts/dialogs.js';        // NOTE: relative to /projects/datagrave/
+    d.src = 'scripts/dialogs.js';        // NOTE: relative to /archief/datagrave/
     d.defer = true;
     d.onload = () => {
       const s = document.createElement('script');

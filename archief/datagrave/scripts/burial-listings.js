@@ -6,7 +6,7 @@ const pageSize   = 25;
 const listEl     = document.getElementById('graveList');            // tbody
 const pageEl     = document.getElementById('paginationControls');
 
-const ICON_BASE  = '/projects/datagrave/images';
+const ICON_BASE  = '/archief/datagrave/images';
 const ICON_PLAY  = `${ICON_BASE}/icon_playaudio.png`;
 const ICON_PAUSE = `${ICON_BASE}/icon_pauseaudio.png`;
 const ICON_DL    = `${ICON_BASE}/icon_download.png`;
