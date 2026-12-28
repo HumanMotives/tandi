@@ -1,0 +1,70 @@
+name: Opruimen (eenmalig)
+
+# Verplaatst bestanden op een aparte branch "opruimen". De live site verandert
+# pas als je die branch samenvoegt. Er wordt niets verwijderd.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  opruimen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verplaatsen
+        shell: bash
+        run: |
+          set -euo pipefail
+          git checkout -b opruimen
+          mkdir -p archief/losse-bestanden archief/experimenten
+          mv_() { if [ -e "$1" ]; then if [ -e "$2" ]; then echo "Bestaat al: $2"; exit 1; fi; git mv "$1" "$2"; else echo "Overgeslagen, niet gevonden: $1"; fi; }
+
+          # 1. Tools naar projects/
+          for d in haze glyph idiome mangler spore; do mv_ "$d" "projects/$d"; done
+
+          # 2. Oude projecten en experimenten naar archief/
+          for d in momentplace pitchdork inspirationgenerator datagrave thedatagrave motives; do mv_ "projects/$d" "archief/$d"; done
+          for d in bloom medieval topo snd modularity lastday hmyt styles changelogs; do mv_ "$d" "archief/$d"; done
+          for f in Ikeda.html index2.html moire.html patterntest.html; do mv_ "$f" "archief/experimenten/$f"; done
+          for f in inspirationgenerator.html pool.json pool_daw.json pool_modular.json pool_mystical.json ti_logo.png ti_watermarklogo.png; do mv_ "$f" "archief/inspirationgenerator/$f"; done
+
+          # 3. Bestanden waar niets naar verwijst
+          mv_ workflows archief/workflows-oud
+          for f in HomeStyle.css IMG_9880.jpeg IMG_9882.jpeg IMG_9884.jpeg testhero1.jpg; do mv_ "$f" "archief/losse-bestanden/$f"; done
+          for f in IMG_9875.jpeg HumanMotivesPortrait.jpg HumanMotivesMusic.jpg datagrave-humanmotives.png pitchdork-humanmotives.png morphagene-humanmotives.png momentplace-humanmotives.png LeylinesProjectImage.jpg DataGraveProjectImage.jpg inspiration-humanmotives.png hmhome1.jpg; do mv_ "images/$f" "archief/losse-bestanden/$f"; done
+
+          # 4. Verwijzingen aanpassen
+          sed -i 's#href="\./glyph/"#href="./projects/glyph/"#g' index.html
+          grep -rlF '/projects/datagrave' archief/datagrave archief/thedatagrave | xargs -r sed -i 's#/projects/datagrave#/archief/datagrave#g'
+          sed -i 's#\.\./\.\./styles/#../styles/#g' archief/thedatagrave/buriallistnew.html
+          sed -i 's#"/styles/#"/archief/styles/#g' archief/thedatagrave/indexdev.html
+
+          # 5. Oude adressen blijven werken
+          {
+            echo "# Oude adressen na de opruiming van december 2026"
+            for d in haze glyph idiome mangler spore; do echo "/$d /projects/$d/ 301"; echo "/$d/* /projects/$d/:splat 301"; done
+            for d in momentplace pitchdork inspirationgenerator datagrave thedatagrave motives; do echo "/projects/$d /archief/$d/ 301"; echo "/projects/$d/* /archief/$d/:splat 301"; done
+            for d in bloom medieval topo snd modularity lastday hmyt; do echo "/$d /archief/$d/ 301"; echo "/$d/* /archief/$d/:splat 301"; done
+            for f in Ikeda index2 moire patterntest; do echo "/$f.html /archief/experimenten/$f.html 301"; done
+            echo "/inspirationgenerator.html /archief/inspirationgenerator/inspirationgenerator.html 301"
+          } >> _redirects
+
+      - name: Controleren
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in index.html style.css botanica/index.html projects/{haze,glyph,ekstrakt,leylines,ghostradio}/index.html vkminer/index.html rkvv/index.html netlify/functions/vkminer-run.mjs; do test -f "$f" || { echo "Ontbreekt: $f"; exit 1; }; done
+          if git ls-files -d | grep .; then echo "Er is iets verwijderd"; exit 1; fi
+
+      - name: Opslaan op de branch opruimen
+        shell: bash
+        run: |
+          git config user.name "opruimen"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Opruimen: tools naar projects, oude dingen naar archief"
+          git push origin opruimen
