@@ -13,6 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Megrim&display=swap" />
 <style>
+  :root { --bg: #f6f8f4; --ink: #46504b; --accent: #6f9186; }
+  :root.night { --bg: #1a2036; --ink: #d3dbf0; --accent: #8fa3dc; }
   html, body {
     margin: 0;
     padding: 0;
@@ -137,6 +139,35 @@
     padding: 10px 6px 10px 12px;
     align-self: center;
   }
+  #extraRow {
+    position: fixed;
+    bottom: 114px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    z-index: 5;
+  }
+  #extraRow button {
+    min-height: 44px;
+    padding: 0 10px;
+    background: none;
+    border: none;
+    color: inherit;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.6;
+    cursor: pointer;
+    transition: opacity 0.6s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #extraRow button.on, #extraRow button:hover, #unlockBtn { opacity: 1 !important; }
+  #extraRow [hidden] { display: none; }
   #modeLabel span { transition: opacity 1.5s ease; }
   #modeLabel .sep { margin: 0 1.1em; opacity: 0.4; }
   #topbar {
@@ -206,6 +237,11 @@
 <svg id="shimmer"></svg>
 <div id="title">HAZE</div>
 <div id="enter">touch to begin</div>
+<div id="extraRow">
+  <button id="unlockBtn">unlock the full version</button>
+  <button id="sleepBtn" hidden>sleep timer</button>
+  <button id="recBtn" hidden>record</button>
+</div>
 <div id="natureRow">
   <button data-n="waves" title="waves" aria-label="waves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9c2.5-3 5-3 7.5 0s5 3 7.5 0 3-2 5-1.5M2 15c2.5-3 5-3 7.5 0s5 3 7.5 0 3-2 5-1.5"/></svg></button>
   <button data-n="rain" title="rain" aria-label="rain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14.5a4 4 0 0 1-.5-7.9A5.5 5.5 0 0 1 17 6.5a3.8 3.8 0 0 1 .5 8H7z"/><path d="M8 17.5l-1 2.5M12 17.5l-1 2.5M16 17.5l-1 2.5"/></svg></button>
@@ -233,6 +269,116 @@
     <span id="shareNote"></span>
   </button>
 </div>
+
+<script>
+/* Unlock window: checks product codes at Gumroad */
+(() => {
+  const VERIFY = 'https://api.gumroad.com/v2/licenses/verify'; // Gumroad allows this straight from the browser
+  const RECHECK = 30 * 864e5;
+
+  const { product, title = document.title, locks = '', shop = '', offer = '', gumroad = '' } = {
+    product: 'haze', title: 'HAZE', locks: 'full',
+    shop: 'https://humanmotives.gumroad.com/l/haze',
+    gumroad: 'ADnxiFyBHWoY3p_vKGIEIg==',
+    offer: 'Adds a sleep timer and WAV recording. Get your product code on Gumroad and pay what you want.',
+  };
+  const locked = locks.split(',').map(s => s.trim()).filter(Boolean);
+  const slot = 'hm-access:' + product;
+  let saved = null, root, dialog;
+  try { saved = JSON.parse(localStorage.getItem(slot)); } catch {}
+
+  const can = name => !locked.includes(name) || !!saved?.unlocks?.includes(name);
+  function keep(value) {
+    saved = value;
+    try { value ? localStorage.setItem(slot, JSON.stringify(value)) : localStorage.removeItem(slot); } catch {}
+    mark();
+    dispatchEvent(new CustomEvent('hm:access', { detail: { unlocks: value?.unlocks || [] } }));
+  }
+  const mark = () => document.querySelectorAll('[data-hm]').forEach(el => el.toggleAttribute('data-hm-locked', !can(el.dataset.hm)));
+
+  // Asks Gumroad about a code: 'ok', 'invalid' or 'refunded'. Throws when there is no usable answer.
+  async function check(key, recheck) {
+    const r = await fetch(VERIFY, { method: 'POST', body: new URLSearchParams({ product_id: gumroad, license_key: key, increment_uses_count: recheck ? 'false' : 'true' }) });
+    if (r.status === 404) return 'invalid';
+    if (!r.ok) throw new Error('Gumroad ' + r.status);
+    const { success, purchase: p = {} } = await r.json();
+    if (!success) return 'invalid';
+    return p.refunded || p.chargebacked || (p.disputed && !p.dispute_won) ? 'refunded' : 'ok';
+  }
+
+  const css = `
+    dialog { box-sizing: border-box; width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; border: 1px solid var(--ink, #201E1D); border-radius: 0;
+      background: var(--bg, #fff); color: var(--ink, #201E1D); font: 400 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; text-align: left; letter-spacing: normal; text-transform: none; }
+    dialog::backdrop { background: rgb(32 30 29 / .35); }
+    h2 { margin: 0 40px 8px 0; font-size: 22px; font-weight: 500; line-height: 1.2; }
+    p { margin: 0 0 16px; } [hidden] { display: none !important; }
+    label { display: block; margin-bottom: 6px; font-size: 14px; }
+    form { margin: 20px 0 0; } .row { display: flex; gap: 8px; }
+    input { box-sizing: border-box; flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid; border-radius: 0; background: none; color: inherit; font: inherit; }
+    button, .get { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid; border-radius: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-decoration: none; cursor: pointer; }
+    .get { width: 100%; background: var(--ink, #201E1D); border-color: var(--ink, #201E1D); color: var(--bg, #fff); }
+    .x { position: absolute; top: 12px; right: 12px; width: 44px; padding: 0; border: 0; font-size: 26px; font-weight: 300; }
+    button:disabled { opacity: .5; } .note { min-height: 1.45em; margin: 8px 0 0; font-size: 14px; }
+    :focus-visible { outline: 2px solid var(--accent, #E0762F); outline-offset: 2px; }`;
+
+  function build() {
+    const host = document.createElement('div');
+    root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `<style>${css}</style><dialog aria-labelledby="t">
+      <button class="x" type="button" aria-label="Close">&times;</button>
+      <h2 id="t">Unlock the full version</h2>
+      <section id="locked"><p id="offer"></p><a class="get" target="_blank" rel="noopener">Get your code</a>
+        <form id="code"><label for="key">Already have a code?</label><div class="row"><input id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button>Unlock</button></div><p class="note" role="status"></p></form></section>
+      <section id="done" hidden><p>Thank you for your support. Keep your code: it also works on your other devices.</p></section>
+    </dialog>`;
+    document.body.append(host);
+    const $ = s => root.querySelector(s);
+    dialog = $('dialog');
+    $('#offer').textContent = offer; $('#offer').hidden = !offer;
+    if (/^https:/.test(shop)) $('.get').href = shop; else $('.get').hidden = true;
+    $('.x').onclick = () => dialog.close();
+    dialog.onclick = e => { // a click outside the window closes it
+      const b = dialog.getBoundingClientRect();
+      if (e.target === dialog && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) dialog.close();
+    };
+    // Typing a code must not trigger the tool's own shortcuts, such as space for play
+    for (const type of ['keydown', 'keyup', 'keypress']) host.addEventListener(type, e => e.stopPropagation());
+
+    const submit = (form, run) => $(form).onsubmit = async e => {
+      e.preventDefault();
+      const button = $(form + ' button'), note = $(form + ' .note');
+      button.disabled = true; note.textContent = 'One moment...';
+      try { note.textContent = await run(); } catch { note.textContent = 'No connection. Please try again.'; }
+      button.disabled = false;
+    };
+    submit('#code', async () => {
+      const key = $('#key').value.trim().toUpperCase(), answer = await check(key);
+      if (answer === 'ok') { keep({ key, unlocks: locked, checked: Date.now() }); show(); return ''; }
+      return answer === 'refunded' ? 'This purchase was refunded.' : 'This code does not work for ' + title + '. Check it for typos.';
+    });
+  }
+  function show() {
+    const all = locked.every(can);
+    root.querySelector('#locked').hidden = all; root.querySelector('#done').hidden = !all;
+    root.querySelector('h2').textContent = all ? title + ' is unlocked' : 'Unlock the full version';
+  }
+  function open() { if (!root) build(); show(); if (!dialog.open) dialog.showModal(); }
+
+  // A locked control opens the window and never reaches the tool
+  addEventListener('click', e => {
+    const el = e.target.closest?.('[data-hm]');
+    if (el && !can(el.dataset.hm)) { e.preventDefault(); e.stopImmediatePropagation(); open(); }
+  }, true);
+
+  window.hm = { can, open };
+  mark();
+  document.addEventListener('DOMContentLoaded', mark);
+
+  // Now and then check that the code is still valid. No connection? Then nothing changes.
+  if (saved?.key && Date.now() - saved.checked > RECHECK) check(saved.key, true)
+    .then(answer => keep(answer === 'ok' ? { ...saved, unlocks: locked, checked: Date.now() } : null)).catch(() => {});
+})();
+</script>
 
 <script>
 (function () {
@@ -423,6 +569,7 @@
     return buffer;
   }
 
+  let sleepGain = null, asleep = false, silentEl = null;
   function initAudio() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
@@ -535,10 +682,11 @@
       limiter.attack.value = 0.004;
       limiter.release.value = 0.3;
       // a gentle fade-in at the very start
+      sleepGain = ctx.createGain(); // the sleep timer fades this out; the recorder listens here
       const fadeIn = ctx.createGain();
       fadeIn.gain.setValueAtTime(0, ctx.currentTime);
       fadeIn.gain.linearRampToValueAtTime(1, ctx.currentTime + 8);
-      masterGain.connect(compressor).connect(leveler).connect(trimGain).connect(limiter).connect(fadeIn).connect(ctx.destination);
+      masterGain.connect(compressor).connect(leveler).connect(trimGain).connect(limiter).connect(fadeIn).connect(sleepGain).connect(ctx.destination);
 
       startCloudLayer();
       scheduleVoice();
@@ -2000,6 +2148,7 @@
   // the active mode, so a switch feels like dusk or dawn rather than a cut
   const labelEl = document.getElementById('modeLabel');
   const natureEl = document.getElementById('natureRow');
+  const extraRow = document.getElementById('extraRow');
   const topbarEl = document.getElementById('topbar');
   let curShift = chapter.hueShift;
 
@@ -2036,6 +2185,7 @@
     titleEl.style.color = `rgba(${tr}, ${tg}, ${tb}, ${(breath + nightAmt * 0.1).toFixed(3)})`;
     labelEl.style.color = `rgba(${Math.round(mix(D.labelColor[0], N.labelColor[0]))}, ${Math.round(mix(D.labelColor[1], N.labelColor[1]))}, ${Math.round(mix(D.labelColor[2], N.labelColor[2]))}, ${mix(D.labelColor[3], N.labelColor[3]).toFixed(2)})`;
     natureEl.style.color = labelEl.style.color;
+    extraRow.style.color = natureEl.style.color;
     // the header turns from a light veil to a faint glass strip at night
     topbarEl.style.background = `rgba(255, 255, 255, ${mix(0.55, 0.07).toFixed(2)})`;
     topbarEl.style.color = `rgba(${Math.round(mix(70, 196))}, ${Math.round(mix(80, 208))}, ${Math.round(mix(75, 236))}, ${mix(0.75, 0.85).toFixed(2)})`;
@@ -2251,6 +2401,7 @@
       const a = document.createElement('audio');
       a.src = makeSilentWavUrl();
       a.loop = true;
+      silentEl = a;
       a.setAttribute('playsinline', '');
       const p = a.play();
       if (p && p.catch) p.catch(() => {});
@@ -2297,6 +2448,7 @@
   // any later tap also nudges a suspended context awake, and so does
   // coming back to the tab
   function nudgeAudio() {
+    if (asleep) return;
     if (ctx && ctx.state !== 'running') ctx.resume();
   }
   window.addEventListener('touchend', nudgeAudio, { passive: true });
@@ -2314,6 +2466,7 @@
     });
   }
   updateModeLabel();
+  document.documentElement.classList.toggle('night', currentModeIndex === 1);
   function cycleMode() {
     currentModeIndex = (currentModeIndex + 1) % MODES.length;
     harmony = { rootOffset: 0, scaleIdx: 0 };
@@ -2324,6 +2477,7 @@
     if (journeyStarted) scheduleChapter();
     applyEnvironment(6);
     updateModeLabel();
+    document.documentElement.classList.toggle('night', currentModeIndex === 1);
     if (ctx && ctx.state !== 'running') ctx.resume();
   }
   modeLabel.addEventListener('touchend', e => { e.preventDefault(); cycleMode(); }, { passive: false });
@@ -2367,6 +2521,151 @@
     }
   }
   shareBtn.addEventListener('click', shareHaze);
+
+  // ---------- full version: sleep timer and recorder ----------
+  const unlockBtn = document.getElementById('unlockBtn');
+  const sleepBtn = document.getElementById('sleepBtn');
+  const recBtn = document.getElementById('recBtn');
+  function updateFull() {
+    const full = hm.can('full');
+    unlockBtn.hidden = full;
+    sleepBtn.hidden = recBtn.hidden = !full;
+  }
+  unlockBtn.addEventListener('click', () => hm.open());
+  addEventListener('hm:access', updateFull);
+  updateFull();
+
+  // sleep: the fade is planned on the audio clock, so it also happens when the
+  // screen is locked and the browser slows its timers down
+  const SLEEP = [0, 15, 30, 60, 90], SLEEP_FADE = 120;
+  let sleepIdx = 0, sleepEnd = 0;
+  function setSleep() {
+    if (!started) begin();
+    if (!ctx) return;
+    sleepIdx = (sleepIdx + 1) % SLEEP.length;
+    const now = ctx.currentTime, g = sleepGain.gain, was = g.value;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(was, now);
+    g.linearRampToValueAtTime(1, now + 2);
+    sleepEnd = 0;
+    if (SLEEP[sleepIdx]) {
+      sleepEnd = now + SLEEP[sleepIdx] * 60;
+      g.setValueAtTime(1, sleepEnd - SLEEP_FADE);
+      g.linearRampToValueAtTime(0.3, sleepEnd - SLEEP_FADE / 2);
+      g.linearRampToValueAtTime(0, sleepEnd);
+    }
+    updateExtras();
+  }
+  sleepBtn.addEventListener('click', setSleep);
+  function fallAsleep() {
+    asleep = true;
+    sleepEnd = 0;
+    const recorded = !!rec;
+    if (rec) stopRec();
+    if (silentEl) silentEl.pause();
+    enter.textContent = 'touch to begin';
+    enter.classList.remove('gone');
+    // back to a fresh start, which also stops everything that was still planned
+    setTimeout(() => {
+      ctx.suspend();
+      if (!recorded && navigator.onLine) location.reload();
+      else addEventListener('click', () => location.reload());
+    }, 3500);
+  }
+
+  // record: what you hear, as a 24-bit stereo WAV
+  const REC_MAX = 20 * 60;
+  let rec = null;
+  const REC_CODE = `registerProcessor('haze-rec', class extends AudioWorkletProcessor {
+    constructor() { super(); this.n = 0; this.b = new Float32Array(8192); this.on = true;
+      this.port.onmessage = () => { this.port.postMessage(this.b.slice(0, this.n * 2)); this.port.postMessage(null); this.on = false; }; }
+    process(inputs) {
+      const L = inputs[0][0], R = inputs[0][1] || L;
+      if (this.on) for (let i = 0; i < 128; i++) {
+        this.b[this.n * 2] = L ? L[i] : 0; this.b[this.n * 2 + 1] = R ? R[i] : 0;
+        if (++this.n === 4096) { this.port.postMessage(this.b); this.b = new Float32Array(8192); this.n = 0; }
+      }
+      return this.on;
+    } })`;
+  function to24(f) {
+    const out = new Uint8Array(f.length * 3);
+    for (let i = 0, o = 0; i < f.length; i++) {
+      const v = Math.round(Math.max(-1, Math.min(1, f[i])) * 8388607);
+      out[o++] = v; out[o++] = v >> 8; out[o++] = v >> 16;
+    }
+    return out;
+  }
+  function wavHeader(bytes, rate) {
+    const v = new DataView(new ArrayBuffer(44));
+    const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + bytes, true); w(8, 'WAVEfmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 6, true); v.setUint16(32, 6, true); v.setUint16(34, 24, true);
+    w(36, 'data'); v.setUint32(40, bytes, true);
+    return v.buffer;
+  }
+  let recBusy = false;
+  async function startRec() {
+    if (recBusy) return;
+    recBusy = true;
+    try {
+      if (!started) begin();
+      if (!ctx.hazeRec) {
+        const url = URL.createObjectURL(new Blob([REC_CODE], { type: 'text/javascript' }));
+        await ctx.audioWorklet.addModule(url);
+        ctx.hazeRec = true;
+      }
+      const node = new AudioWorkletNode(ctx, 'haze-rec', { channelCount: 2, channelCountMode: 'explicit' });
+      const r = rec = { node, blobs: [], parts: [], bytes: 0, t0: ctx.currentTime };
+      node.port.onmessage = e => {
+        if (!e.data) { saveRec(r); return; }
+        const p = to24(e.data);
+        r.parts.push(p); r.bytes += p.length;
+        if (r.parts.length >= 100) { r.blobs.push(new Blob(r.parts)); r.parts = []; } // keeps memory use low
+      };
+      sleepGain.connect(node);
+      node.connect(ctx.destination); // silent, but keeps the recorder running
+    } catch (e) {
+      rec = null;
+      recBtn.textContent = 'recording not possible here';
+      setTimeout(updateExtras, 3000);
+      return;
+    } finally { recBusy = false; }
+    updateExtras();
+  }
+  function stopRec() {
+    const r = rec;
+    rec = null;
+    r.node.port.postMessage('stop');
+    updateExtras();
+  }
+  function saveRec(r) {
+    sleepGain.disconnect(r.node);
+    r.node.disconnect();
+    const a = document.createElement('a');
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    a.href = URL.createObjectURL(new Blob([wavHeader(r.bytes, ctx.sampleRate), ...r.blobs, ...r.parts], { type: 'audio/wav' }));
+    a.download = `haze-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.wav`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 600000);
+  }
+  recBtn.addEventListener('click', () => { rec ? stopRec() : startRec(); });
+
+  function updateExtras() {
+    const left = sleepEnd && ctx ? Math.max(1, Math.ceil((sleepEnd - ctx.currentTime) / 60)) : 0;
+    sleepBtn.textContent = left ? 'sleep in ' + left + ' min' : 'sleep timer';
+    sleepBtn.classList.toggle('on', !!left);
+    const sec = rec ? Math.floor(ctx.currentTime - rec.t0) : 0;
+    recBtn.textContent = rec ? 'stop ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : 'record';
+    recBtn.classList.toggle('on', !!rec);
+  }
+  setInterval(() => {
+    if (rec && ctx.currentTime - rec.t0 >= REC_MAX) stopRec();
+    if (sleepEnd && ctx.currentTime >= sleepEnd) fallAsleep();
+    if (rec || sleepEnd) updateExtras();
+  }, 1000);
 
   // ---------- nature icons: each one is an on/off switch, remembered between visits ----------
   const natureRow = document.getElementById('natureRow');
