@@ -8,8 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Human/Motives – experimental music, instruments and browser tools">
 <meta property="og:description" content="Chris van der Linden is a Dutch artist and creative designer who makes experimental music with chance-based systems and devices.">
-<meta property="og:url" content="https://humanmotives.nl/">
-<meta property="og:image" content="https://humanmotives.nl/images/share.jpg">
+<meta property="og:url" content="https://humanmotives.org/">
+<meta property="og:image" content="https://humanmotives.org/images/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F3EADA'/%3E%3Cpath d='M18 4h5l-9 24H9z' fill='%23E0762F'/%3E%3C/svg%3E">
 <link rel="preload" href="./fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,9 +29,10 @@
   <a class="brand" href="#top">Human<span class="slash">/</span>Motives</a>
   <nav class="row small">
     <a href="#projects">Projects</a>
+    <a href="#tools">Tools</a>
     <a href="./botanica/index.html">Botanica</a>
     <a href="#music">Music</a>
-    <a href="https://ko-fi.com/chrisvanderlinden" target="_blank" rel="noopener">Donate</a>
+    <a href="https://ko-fi.com/chrisvanderlinden" target="_blank" rel="noopener">Support</a>
   </nav>
 </header>
 
@@ -84,10 +85,10 @@
         <span class="art square"><img src="./images/human-motives-leylines-sequencer-synth-free.jpg" onerror="this.onerror=null;this.src='./images/tiles/leylines.svg'" alt="" loading="lazy"></span>
         <span class="cap"><strong>Leylines</strong><em>Browser synth</em></span>
       </a>
-      <div class="tile" data-group="play">
+      <a class="tile" data-group="play" href="./haze/">
         <span class="art wide"><img src="./images/tiles/haze.svg" alt="" loading="lazy"></span>
-        <span class="cap"><strong>Haze</strong><em>Browser / soon</em></span>
-      </div>
+        <span class="cap"><strong>Haze</strong><em>Browser / ambient</em></span>
+      </a>
       <a class="tile" data-group="listen" href="https://humanmotives.bandcamp.com/album/tidrae" target="_blank" rel="noopener">
         <span class="art square"><img src="./images/human-motives-tidrae-ambient-music-generative.jpg" onerror="this.onerror=null;this.src='./images/tiles/tidrae.svg'" alt="" loading="lazy"></span>
         <span class="cap"><strong>Tidrae</strong><em>EP / ambient</em></span>
@@ -104,6 +105,35 @@
         <span class="art square"><img src="./images/ghostradio-humanmotives.png" onerror="this.onerror=null;this.src='./images/tiles/ghostradio.svg'" alt="" loading="lazy"></span>
         <span class="cap"><strong>Ghost Radio</strong><em>Browser</em></span>
       </a>
+    </div>
+  </section>
+
+  <section id="tools" class="split">
+    <div class="text">
+      <div class="small">Play in your browser, get the full version</div>
+      <h2>Tools</h2>
+      <ul class="features">
+        <li><strong>Ekstrakt</strong><span>A whole piece of music from one sound</span><span class="get"><a href="./projects/ekstrakt/">Play</a><a href="https://humanmotives.gumroad.com/l/ekstrakt" target="_blank" rel="noopener">Full version</a></span></li>
+        <li><strong>Haze</strong><span>Ambient for focus and sleep</span><span class="get"><a href="./haze/">Play</a><a href="https://humanmotives.gumroad.com/l/haze" target="_blank" rel="noopener">Full version</a></span></li>
+        <li><strong>Glyph</strong><span>Generative sequencer</span><span class="get"><a href="./projects/glyph/">Play</a><a href="https://humanmotives.gumroad.com/l/glyph" target="_blank" rel="noopener">Max for Live</a></span></li>
+      </ul>
+    </div>
+    <!-- NEWSLETTER: paste the address of the Brevo form between the quotes of action="". Empty = this block stays hidden. -->
+    <div id="newsletter" class="text" hidden>
+      <div class="small">Newsletter</div>
+      <h2>New tools<br>first</h2>
+      <p class="body">A short email when there is a new tool, new music or news about Botanica.</p>
+      <form id="signup" method="POST" action="">
+        <div class="fields">
+          <input id="email" name="EMAIL" type="email" required autocomplete="email" aria-label="Email address" placeholder="you@studio.com">
+          <button type="submit">Join the list</button>
+        </div>
+        <input class="trap" type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="locale" value="en">
+        <div class="error" id="signup-error" role="alert" hidden></div>
+        <span class="note">No spam. Leave any time.</span>
+      </form>
+      <div class="done" id="signup-done" role="status" hidden><strong>Almost there</strong>Thanks. If you get an email to confirm, click the link in it.</div>
     </div>
   </section>
 
@@ -156,6 +186,31 @@ buttons.forEach(b => b.onclick = () => {
   buttons.forEach(x => x.setAttribute('aria-pressed', x === b));
   tiles.forEach(t => t.hidden = b.dataset.show !== 'all' && t.dataset.group !== b.dataset.show);
   layout();
+});
+
+// Newsletter: shown once the form has an address. Only say thanks when Brevo confirms it.
+const form = document.getElementById('signup');
+if (form.getAttribute('action')) document.getElementById('newsletter').hidden = false;
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const button = form.querySelector('button'), error = document.getElementById('signup-error');
+  button.disabled = true; error.hidden = true;
+  let reply;
+  try {
+    const res = await fetch(form.action + '?isAjax=1', { method: 'POST', body: new FormData(form) });
+    reply = await res.json();
+  } catch {
+    form.submit(); // no readable answer: hand over to Brevo's own page
+    return;
+  }
+  button.disabled = false;
+  if (reply.success) {
+    form.hidden = true;
+    document.getElementById('signup-done').hidden = false;
+  } else {
+    error.textContent = (reply.errors && Object.values(reply.errors)[0]) || reply.message || 'That did not work. Please try again.';
+    error.hidden = false;
+  }
 });
 </script>
 </body>

@@ -41,9 +41,16 @@ nav a:hover { color: var(--ink); }
 .features { list-style: none; margin: 0; padding: 0; max-width: 520px; line-height: 1.5; }
 .features li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 
-#waitlist { background: var(--sage); color: var(--paper); }
-#waitlist .small, #waitlist .body { color: inherit; }
-#waitlist form { position: relative; display: flex; flex-direction: column; gap: 12px; max-width: 520px; }
+/* Tools: name, one line, links */
+#tools .features { width: 100%; max-width: 640px; }
+#tools .features li { display: grid; grid-template-columns: 110px 1fr auto; align-items: baseline; }
+.get { display: flex; gap: 20px; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+.get a { border-bottom: 2px solid var(--orange); padding-bottom: 2px; }
+@media (max-width: 700px) { #tools .features li { grid-template-columns: 1fr auto; } #tools .features li > span:nth-child(2) { grid-row: 2; grid-column: 1 / -1; color: var(--brown); } }
+
+#waitlist, #newsletter { background: var(--sage); color: var(--paper); }
+#waitlist .small, #waitlist .body, #newsletter .small, #newsletter .body { color: inherit; }
+#waitlist form, #newsletter form { position: relative; display: flex; flex-direction: column; gap: 12px; max-width: 520px; }
 .fields { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 12px; }
 #email { font: inherit; font-size: 17px; padding: 16px 18px; border: 0; border-radius: 0; background: var(--paper); color: var(--ink); min-width: 0; }
 .fields button { font: 800 13px Archivo, sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 16px 28px; border: 0; background: var(--orange); color: var(--ink); cursor: pointer; }

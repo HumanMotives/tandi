@@ -1,0 +1,123 @@
+/* Human/Motives controls: one title and one set of controls for every tool.
+   <link rel="stylesheet" href="/controls.css">
+
+   Each tool sets its own three colours (plus --on: text on the accent):
+   :root { --bg: #F3EADA; --ink: #201E1D; --accent: #E0762F; --on: #201E1D; }
+
+   For knobs, values and coloured sliders also add, before </body>:
+   <script src="/controls.js"></script>
+
+   Rule: off = open shape, on = filled. Lines are thin, nothing imitates a real object.
+   Everything starts with hm-, so it never touches the tool's own styles. */
+
+@font-face { font-family: "HM Archivo"; src: url("fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:where(:root) { --bg: #fff; --ink: #201E1D; --accent: #E0762F; --on: #201E1D; }
+
+.hm-title, .hm-sub, .hm-btn, .hm-text, .hm-toggle, .hm-knob, .hm-slider, .hm-choice, .hm-select { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: "HM Archivo", system-ui, sans-serif; color: var(--ink); font-size: 14px; font-weight: 450; line-height: 1.2; }
+
+/* Title and one line of explanation */
+.hm-title { margin: 0; font-weight: 800; font-size: clamp(40px, 6vw, 84px); line-height: .88; letter-spacing: -.04em; text-transform: uppercase; }
+.hm-sub { margin: 12px 0 0; font-size: 17px; font-weight: 400; line-height: 1.4; max-width: 40ch; }
+
+/* Row that holds buttons and toggles */
+.hm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Buttons: open outline. aria-pressed="true" = on = filled. main = Play, fills with the accent */
+.hm-btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; min-width: 44px; margin: 0; padding: 0 18px; border: 1px solid var(--ink); border-radius: 0; background: none; cursor: pointer; transition: background .12s, color .12s; }
+.hm-btn:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.hm-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.hm-btn.main { min-width: 96px; }
+.hm-btn.main::before { content: ""; width: 10px; height: 12px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.hm-btn.main[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on); }
+.hm-btn.main[aria-pressed="true"]::before { width: 11px; height: 11px; clip-path: none; }
+
+/* Plain text button for secondary things: Export, Back, Reset */
+.hm-text { appearance: none; min-height: 44px; margin: 0; padding: 0 6px; border: 0; background: none; cursor: pointer; }
+.hm-text:hover { text-decoration: underline 1px; text-underline-offset: 5px; }
+
+/* Slider: hairline, coloured up to an open handle */
+.hm-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 40px; }
+.hm-slider { display: grid; grid-template-columns: 6em minmax(0, 1fr) 3em; align-items: center; gap: 10px; min-height: 44px; }
+.hm-slider output, .hm-knob output { font-variant-numeric: tabular-nums; }
+.hm-slider output { text-align: right; }
+.hm-slider input { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; cursor: pointer; background: linear-gradient(var(--accent), var(--accent)) 0 50% / calc(var(--v, 0) * 100%) 3px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat; }
+.hm-slider input::-webkit-slider-thumb { -webkit-appearance: none; box-sizing: border-box; width: 9px; height: 22px; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); transition: background .12s; }
+.hm-slider input::-moz-range-thumb { box-sizing: border-box; width: 9px; height: 22px; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); }
+.hm-slider input::-moz-range-track { background: none; }
+.hm-slider input:is(:hover, :active)::-webkit-slider-thumb { background: var(--ink); }
+.hm-slider input:is(:hover, :active)::-moz-range-thumb { background: var(--ink); }
+
+/* Knob: thin open arc with a pointer. Drag up or down, double-click to reset.
+   <label class="hm-knob">Filter<input type="range"></label>     data-center = starts from the middle (pan) */
+.hm-knobs { display: flex; flex-wrap: wrap; gap: 14px 18px; }
+.hm-knob { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 64px; cursor: ns-resize; user-select: none; -webkit-user-select: none; touch-action: none; }
+.hm-knob input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.hm-knob svg { display: block; width: 48px; height: 48px; fill: none; stroke: var(--ink); stroke-width: 1; }
+.hm-knob .value { stroke: var(--accent); stroke-width: 3; }
+.hm-knob .needle { stroke-width: 1.5; }
+.hm-knob output { opacity: .75; }
+
+/* Toggle: open circle, filled when on.  <label class="hm-toggle"><input type="checkbox">Rain</label> */
+.hm-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-right: 12px; cursor: pointer; }
+.hm-toggle input { appearance: none; -webkit-appearance: none; flex: none; box-sizing: border-box; width: 18px; height: 18px; margin: 0; border: 1px solid var(--ink); border-radius: 50%; cursor: pointer; transition: background .12s, box-shadow .12s; }
+.hm-toggle input:checked { background: var(--accent); box-shadow: inset 0 0 0 3px var(--bg); }
+
+/* Choice of a few: <div class="hm-choice"><label><input type="radio" name="mode">AM</label> … </div> */
+.hm-choice { display: inline-flex; border: 1px solid var(--ink); }
+.hm-choice label { flex: 1; position: relative; display: grid; place-items: center; min-height: 42px; min-width: 44px; padding: 0 14px; cursor: pointer; }
+.hm-choice label + label { border-left: 1px solid var(--ink); }
+.hm-choice input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.hm-choice label:has(:checked) { background: var(--ink); color: var(--bg); }
+
+/* Longer lists */
+.hm-select { min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); cursor: pointer; }
+
+/* Layout. Phone: title, picture, controls, and Play in a bar that stays at the bottom.
+   Wide screen: big picture with the bar below it, controls in a column on the right.
+   <main class="hm-tool">
+     <header class="hm-head"> title </header>  <div class="hm-stage"> canvas or svg </div>
+     <div class="hm-panel"> knobs, sliders, <details class="hm-more"><summary>More</summary> … </details> </div>
+     <div class="hm-bar"> Play, Random … </div>
+   </main> */
+.hm-tool { --side: clamp(16px, 3vw, 40px); box-sizing: border-box; display: flex; flex-direction: column; min-height: calc(100dvh - 48px); background: var(--bg); color: var(--ink); }
+.hm-head { padding: 24px var(--side) 18px; }
+.hm-stage { position: relative; flex: 1 0 clamp(200px, 36svh, 420px); overflow: hidden; }
+.hm-stage > :is(canvas, svg) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.hm-panel { display: grid; gap: 18px; align-content: start; padding: 20px var(--side); }
+.hm-bar { position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 8px; padding: 10px var(--side) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--ink); overflow-x: auto; scrollbar-width: none; }
+.hm-bar > * { flex: none; }
+.hm-more summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; font: 450 14px/1.2 "HM Archivo", system-ui, sans-serif; }
+.hm-more summary::-webkit-details-marker { display: none; }
+.hm-more summary::before { content: "+"; width: .7em; font-size: 20px; font-weight: 300; }
+.hm-more[open] summary::before { content: "–"; }
+.hm-more > :not(summary) { margin-top: 10px; }
+
+@media (max-width: 899px) {
+  .hm-bar .hm-btn { min-height: 48px; }
+  .hm-bar .hm-btn.main { flex: 1 0 120px; }
+  .hm-knobs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 6px; }
+  .hm-knob { min-width: 0; }
+}
+@media (min-width: 900px) {
+  .hm-tool { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) clamp(320px, 30vw, 440px); grid-template-areas: "head head" "stage panel" "bar panel"; }
+  .hm-head { grid-area: head; } .hm-stage { grid-area: stage; min-height: 380px; } .hm-panel { grid-area: panel; padding-top: 0; } .hm-bar { grid-area: bar; position: static; border: 0; padding-block: 16px; }
+  .hm-panel .hm-sliders { grid-template-columns: 1fr; } .hm-panel > .hm-choice { justify-self: start; }
+}
+/* Phone on its side: picture and controls next to each other */
+@media (max-width: 899px) and (orientation: landscape) and (max-height: 500px) {
+  .hm-tool { display: grid; grid-template: auto minmax(0, 1fr) auto / 1fr 1fr; grid-template-areas: "head panel" "stage panel" "bar bar"; }
+  .hm-head { grid-area: head; padding-block: 12px; } .hm-stage { grid-area: stage; min-height: 130px; } .hm-panel { grid-area: panel; } .hm-bar { grid-area: bar; }
+}
+/* Fingers: bigger shapes, value above the knob so your thumb does not cover it, no zoom on iPhone */
+@media (pointer: coarse) {
+  .hm-knob svg { order: 2; width: 60px; height: 60px; } .hm-knob output { order: 1; }
+  .hm-slider { min-height: 52px; } .hm-slider input { height: 52px; touch-action: pan-y; }
+  .hm-slider input::-webkit-slider-thumb { width: 14px; height: 30px; } .hm-slider input::-moz-range-thumb { width: 14px; height: 30px; }
+  .hm-toggle input { width: 22px; height: 22px; }
+  .hm-select { font-size: 16px; }
+  .hm-btn:hover:not([aria-pressed="true"]) { background: none; }
+}
+
+.hm-btn:disabled, .hm-text:disabled, :is(.hm-slider, .hm-knob, .hm-toggle):has(:disabled) { opacity: .35; pointer-events: none; }
+:is(.hm-btn, .hm-text, .hm-select, .hm-toggle input, .hm-slider input):focus-visible, :is(.hm-choice label, .hm-knob):has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .hm-btn, .hm-toggle input, .hm-slider input::-webkit-slider-thumb { transition: none; } }
