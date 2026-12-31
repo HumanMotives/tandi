@@ -28,9 +28,9 @@
 <header>
   <a class="brand" href="#top">Human<span class="slash">/</span>Motives</a>
   <nav class="row small">
-    <a href="#projects">Projects</a>
-    <a href="#tools">Tools</a>
     <a href="./botanica/index.html">Botanica</a>
+    <a href="#tools">Tools</a>
+    <a href="#projects">Projects</a>
     <a href="#music">Music</a>
     <a href="https://ko-fi.com/chrisvanderlinden" target="_blank" rel="noopener">Support</a>
   </nav>
@@ -64,6 +64,17 @@
     <div class="photo"><img src="./images/botanica-1600.webp" srcset="./images/botanica-800.webp 800w, ./images/botanica-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 50vw" alt="BOTANICA hardware sequencer resting on stone" style="object-position: center 55%" loading="lazy"></div>
   </section>
 
+  <section id="tools" class="split flip">
+    <div class="text">
+      <div class="small">For your browser and Ableton Live</div>
+      <h2>Tools</h2>
+      <p class="lead">Small instruments and sequencers that leave room for chance.</p>
+      <p class="body">Each tool starts with one simple idea: a single sound, a mosaic, a moment of rest. You steer, it plays.</p>
+      <a class="more" href="https://humanmotives.gumroad.com/" target="_blank" rel="noopener">Get the tools<i>→</i></a>
+    </div>
+    <div class="photo"><img src="./images/tools-1600.webp" srcset="./images/tools-800.webp 800w, ./images/tools-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 50vw" alt="Mosaic of circles and quarter circles from the Glyph sequencer" loading="lazy"></div>
+  </section>
+
   <section id="projects">
     <div class="head">
       <h2>Projects</h2>
@@ -74,66 +85,38 @@
       </div>
     </div>
     <!-- NEW PROJECT: copy one tile, newest on top.
-         data-group: play | listen     shape: tall | square | wide
+         data-group: play | listen. The blocks always fill the full width, whatever the number.
+         Images: landscape, about 1200 x 900. The edges can be cropped, keep the subject in the middle.
          If your own image is missing, onerror shows the drawing from images/tiles. -->
-    <div class="masonry">
-      <a class="tile" data-group="play" href="./projects/ekstrakt/">
-        <span class="art tall"><img src="./images/tiles/ekstrakt.webp" alt="" loading="lazy"></span>
+    <div class="blocks">
+      <a class="tile" data-group="play" href="./tools/ekstrakt/">
+        <span class="art"><img src="./images/tiles/ekstrakt.webp" alt="" loading="lazy"></span>
         <span class="cap"><strong>Ekstrakt</strong><em>Browser instrument</em></span>
       </a>
       <a class="tile" data-group="play" href="./projects/leylines/">
-        <span class="art square"><img src="./images/human-motives-leylines-sequencer-synth-free.jpg" onerror="this.onerror=null;this.src='./images/tiles/leylines.svg'" alt="" loading="lazy"></span>
+        <span class="art"><img src="./images/human-motives-leylines-sequencer-synth-free.jpg" onerror="this.onerror=null;this.src='./images/tiles/leylines.svg'" alt="" loading="lazy"></span>
         <span class="cap"><strong>Leylines</strong><em>Browser synth</em></span>
       </a>
-      <a class="tile" data-group="play" href="./haze/">
-        <span class="art wide"><img src="./images/tiles/haze.svg" alt="" loading="lazy"></span>
+      <a class="tile" data-group="play" href="./tools/haze/">
+        <span class="art"><img src="./images/tiles/haze.svg" alt="" loading="lazy"></span>
         <span class="cap"><strong>Haze</strong><em>Browser / ambient</em></span>
       </a>
       <a class="tile" data-group="listen" href="https://humanmotives.bandcamp.com/album/tidrae" target="_blank" rel="noopener">
-        <span class="art square"><img src="./images/human-motives-tidrae-ambient-music-generative.jpg" onerror="this.onerror=null;this.src='./images/tiles/tidrae.svg'" alt="" loading="lazy"></span>
+        <span class="art"><img src="./images/human-motives-tidrae-ambient-music-generative.jpg" onerror="this.onerror=null;this.src='./images/tiles/tidrae.svg'" alt="" loading="lazy"></span>
         <span class="cap"><strong>Tidrae</strong><em>EP / ambient</em></span>
       </a>
-      <a class="tile" data-group="play" href="./projects/glyph/">
-        <span class="art wide"><img src="./images/human-motives-glyph-sequencer.jpg" onerror="this.onerror=null;this.src='./images/tiles/glyph.svg'" alt="" loading="lazy"></span>
-        <span class="cap"><strong>Glyph Sequencer</strong><em>Browser sequencer</em></span>
+      <a class="tile" data-group="play" href="./tools/glyph/">
+        <span class="art"><img src="./images/human-motives-glyph-sequencer.jpg" onerror="this.onerror=null;this.src='./images/tiles/glyph.svg'" alt="" loading="lazy"></span>
+        <span class="cap"><strong>Glyph Sequencer</strong><em>Sequencer / Max for Live</em></span>
       </a>
       <a class="tile" data-group="listen" href="https://humanmotives.bandcamp.com/album/lines-between-us" target="_blank" rel="noopener">
-        <span class="art tall"><img src="./images/human-motives-nory-kimijima-collaboration-ambient-works.jpg" onerror="this.onerror=null;this.src='./images/tiles/lines.svg'" alt="" loading="lazy"></span>
+        <span class="art"><img src="./images/human-motives-nory-kimijima-collaboration-ambient-works.jpg" onerror="this.onerror=null;this.src='./images/tiles/lines.svg'" alt="" loading="lazy"></span>
         <span class="cap"><strong>Lines Between Us</strong><em>With Nory Kimijima</em></span>
       </a>
       <a class="tile" data-group="play" href="./projects/ghostradio/">
-        <span class="art square"><img src="./images/ghostradio-humanmotives.png" onerror="this.onerror=null;this.src='./images/tiles/ghostradio.svg'" alt="" loading="lazy"></span>
+        <span class="art"><img src="./images/ghostradio-humanmotives.png" onerror="this.onerror=null;this.src='./images/tiles/ghostradio.svg'" alt="" loading="lazy"></span>
         <span class="cap"><strong>Ghost Radio</strong><em>Browser</em></span>
       </a>
-    </div>
-  </section>
-
-  <section id="tools" class="split">
-    <div class="text">
-      <div class="small">Play in your browser, get the full version</div>
-      <h2>Tools</h2>
-      <ul class="features">
-        <li><strong>Ekstrakt</strong><span>A whole piece of music from one sound</span><span class="get"><a href="./projects/ekstrakt/">Play</a><a href="https://humanmotives.gumroad.com/l/ekstrakt" target="_blank" rel="noopener">Full version</a></span></li>
-        <li><strong>Haze</strong><span>Ambient for focus and sleep</span><span class="get"><a href="./haze/">Play</a><a href="https://humanmotives.gumroad.com/l/haze" target="_blank" rel="noopener">Full version</a></span></li>
-        <li><strong>Glyph</strong><span>Generative sequencer</span><span class="get"><a href="./projects/glyph/">Play</a><a href="https://humanmotives.gumroad.com/l/glyph" target="_blank" rel="noopener">Max for Live</a></span></li>
-      </ul>
-    </div>
-    <!-- NEWSLETTER: paste the address of the Brevo form between the quotes of action="". Empty = this block stays hidden. -->
-    <div id="newsletter" class="text" hidden>
-      <div class="small">Newsletter</div>
-      <h2>New tools<br>first</h2>
-      <p class="body">A short email when there is a new tool, new music or news about Botanica.</p>
-      <form id="signup" method="POST" action="">
-        <div class="fields">
-          <input id="email" name="EMAIL" type="email" required autocomplete="email" aria-label="Email address" placeholder="you@studio.com">
-          <button type="submit">Join the list</button>
-        </div>
-        <input class="trap" type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <input type="hidden" name="locale" value="en">
-        <div class="error" id="signup-error" role="alert" hidden></div>
-        <span class="note">No spam. Leave any time.</span>
-      </form>
-      <div class="done" id="signup-done" role="status" hidden><strong>Almost there</strong>Thanks. If you get an email to confirm, click the link in it.</div>
     </div>
   </section>
 
@@ -150,6 +133,27 @@
     </div>
     <div class="photo"><img src="./images/migrations-1600.webp" srcset="./images/migrations-800.webp 800w, ./images/migrations-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 50vw" alt="Migrations EP artwork" loading="lazy"></div>
   </section>
+  <!-- NEWSLETTER: paste the address of the Brevo form between the quotes of action="". Empty = this row stays hidden. -->
+  <section id="newsletter" class="split" hidden>
+    <div class="text">
+      <div class="small">Newsletter</div>
+      <h2>New tools first</h2>
+    </div>
+    <div class="text">
+      <p class="body">A short email when there is a new tool, new music or news about Botanica.</p>
+      <form id="signup" method="POST" action="">
+        <div class="fields">
+          <input id="email" name="EMAIL" type="email" required autocomplete="email" aria-label="Email address" placeholder="you@studio.com">
+          <button type="submit">Join the list</button>
+        </div>
+        <input class="trap" type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="locale" value="en">
+        <div class="error" id="signup-error" role="alert" hidden></div>
+        <span class="note">No spam. Leave any time.</span>
+      </form>
+      <div class="done" id="signup-done" role="status" hidden><strong>Almost there</strong>Thanks. If you get an email to confirm, click the link in it.</div>
+    </div>
+  </section>
 </main>
 
 <footer class="small">
@@ -165,21 +169,22 @@
 </footer>
 
 <script>
-// Masonry: each tile spans as many 1px rows as it is tall.
-const grid = document.querySelector('.masonry');
+// Projects: divide the visible tiles over rows that each fill the full width.
+// Rows with fewer (so larger) tiles come first: the newest projects get the most room.
+const grid = document.querySelector('.blocks');
 const tiles = [...grid.children];
 function layout() {
-  grid.style.gridAutoRows = 'auto';
-  tiles.forEach(t => t.style.gridRowEnd = '');
-  const heights = tiles.map(t => Math.ceil(t.getBoundingClientRect().height));
-  grid.style.gridAutoRows = '1px';
-  tiles.forEach((t, i) => { if (heights[i]) t.style.gridRowEnd = 'span ' + heights[i]; });
+  const shown = tiles.filter(t => !t.hidden);
+  const most = grid.clientWidth < 620 ? 2 : grid.clientWidth < 1000 ? 3 : 4;
+  const rows = Math.ceil(shown.length / most), base = Math.floor(shown.length / rows), extra = shown.length % rows;
+  let i = 0;
+  for (let r = 0; r < rows; r++) {
+    const n = base + (r >= rows - extra ? 1 : 0);
+    for (let k = 0; k < n; k++) shown[i++].style.gridColumn = 'span ' + 12 / n; // 12 columns: 1, 2, 3 or 4 on a row
+  }
 }
-let lastWidth = 0;
-new ResizeObserver(() => {
-  if (grid.clientWidth !== lastWidth) { lastWidth = grid.clientWidth; layout(); }
-}).observe(grid);
-document.fonts.ready.then(layout);
+new ResizeObserver(layout).observe(grid);
+layout();
 
 const buttons = document.querySelectorAll('.filter button');
 buttons.forEach(b => b.onclick = () => {
